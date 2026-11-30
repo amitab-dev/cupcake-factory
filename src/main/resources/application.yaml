@@ -1,0 +1,13 @@
+server:
+  port: 8000
+spring:
+  application:
+    name: cupcake
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cupcake
+    username: postgres
+    password: password
+  flyway:
+    enabled: true
+    location: classpath:db/migration
+    baseline-on-migrate: false
