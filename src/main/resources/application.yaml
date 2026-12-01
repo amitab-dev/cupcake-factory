@@ -11,3 +11,9 @@ spring:
     enabled: true
     location: classpath:db/migration
     baseline-on-migrate: false
+
+jwt:
+  secret: ${ACCESS_TOKEN:this-is-dev-access-token}
+  ttl-in-sec: 300
+
+refresh-ttl-in-sec: 604800
