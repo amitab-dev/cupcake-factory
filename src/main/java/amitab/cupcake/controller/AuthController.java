@@ -1,7 +1,10 @@
 package amitab.cupcake.controller;
 
 import amitab.cupcake.dto.*;
+import amitab.cupcake.exception.ApiException;
 import amitab.cupcake.service.AuthService;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +16,9 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.print.DocFlavor;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.UUID;
 
 @RestController
@@ -54,11 +59,62 @@ public class AuthController {
     }
 
 
+    @GetMapping("/logout")
+    private ResponseEntity<MessageResponseDto> logoutUser(
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        String refreshToken = getRefreshToken(request);
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            authService.logoutUser(refreshToken);
+        }
+        clearCookies(response);
+        return ResponseEntity.ok(new MessageResponseDto("User logged out successfully"));
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponseDto> refreshAccessToken(
+            HttpServletRequest request,
+            HttpServletResponse response
+    ){
+        String refreshToken = getRefreshToken(request);
+        if (refreshToken == null){
+            throw new ApiException(401, "Unauthorized request, please login");
+        }
+        TokenPair tokens = authService.refreshAccessToken(refreshToken);
+        setTokenCookies(response, tokens);
+        return ResponseEntity.status(HttpStatus.OK)
+                .body(new LoginResponseDto(tokens.userId(), tokens.accessToken()));
+    }
+
+    private String getRefreshToken(
+            HttpServletRequest request
+    ) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) {
+            return null;
+        }
+        for (Cookie ck : cookies) {
+            if (REFRESH_TOKEN_NAME.equals(ck.getName())) {
+                return ck.getValue();
+            }
+        }
+        return null;
+    }
+
+   private void clearCookies(HttpServletResponse response) {
+        ResponseCookie accessCookie = setCookies(ACCESS_TOKEN_NAME, "", 0);
+        ResponseCookie refreshCookie = setCookies(REFRESH_TOKEN_NAME, "", 0);
+        response.setHeader("Set-Cookie", accessCookie.toString());
+        response.setHeader("Set-Cookie", refreshCookie.toString());
+   }
+
+
     private void setTokenCookies(HttpServletResponse response, TokenPair tokens) {
         ResponseCookie accessCookie = setCookies(ACCESS_TOKEN_NAME, tokens.accessToken(), accessTtl);
         ResponseCookie refreshCookie = setCookies(REFRESH_TOKEN_NAME, tokens.refreshToken(), refreshTtl);
-        response.setHeader(HttpHeaders.SET_COOKIE, accessCookie.toString());
-        response.setHeader(HttpHeaders.SET_COOKIE, refreshCookie.toString());
+        response.addHeader("Set-Cookie", accessCookie.toString());
+        response.addHeader("Set-Cookie", refreshCookie.toString());
     }
 
     private ResponseCookie setCookies(String name, String value, long maxAgeInSec) {

@@ -4,7 +4,6 @@ import amitab.cupcake.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -28,7 +27,7 @@ public class JwtService {
 
     public String issueAccessToken(User user) {
         Instant now = Instant.now();
-        String accessToken = Jwts
+        return Jwts
                 .builder()
                 .subject(user.getId().toString())
                 .claim("email", user.getEmail())
@@ -37,9 +36,6 @@ public class JwtService {
                 .expiration(Date.from(now.plusSeconds(jwtTtl)))
                 .signWith(getSecretKey())
                 .compact();
-
-        System.out.println(accessToken);
-        return accessToken;
     }
 
     private Claims getClaims(String token) {

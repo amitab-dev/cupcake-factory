@@ -13,7 +13,7 @@ spring:
     baseline-on-migrate: false
 
 jwt:
-  secret: ${ACCESS_TOKEN:this-is-dev-access-token}
+  secret: ${ACCESS_TOKEN:1b5a1e403e21242033508201da9e0017fb66849b1708f69759e8ef9de3313c1a}
   ttl-in-sec: 300
 
 refresh-ttl-in-sec: 604800

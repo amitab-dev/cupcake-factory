@@ -40,7 +40,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             }
         }
 
-        filterChain.doFilter(request, response); // outside the try
+        filterChain.doFilter(request, response);
     }
 
     private String resolveToken(HttpServletRequest request) {

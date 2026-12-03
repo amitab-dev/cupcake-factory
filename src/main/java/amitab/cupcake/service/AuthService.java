@@ -1,9 +1,6 @@
 package amitab.cupcake.service;
 
-import amitab.cupcake.dto.LoginRequestDto;
-import amitab.cupcake.dto.RegisterRequestDto;
-import amitab.cupcake.dto.RegisterResponseDto;
-import amitab.cupcake.dto.TokenPair;
+import amitab.cupcake.dto.*;
 import amitab.cupcake.exception.ApiException;
 import amitab.cupcake.model.User;
 import amitab.cupcake.repository.UserRepository;
@@ -51,5 +48,13 @@ public class AuthService {
 
         User user = (User) authentication.getPrincipal();
         return tokenService.issueRootToken(user);
+    }
+
+    public void logoutUser(String refreshToken) {
+        tokenService.revokeRefreshToken(refreshToken);
+    }
+
+    public TokenPair refreshAccessToken(String refreshToken) {
+        return tokenService.rotateAccessToken(refreshToken);
     }
 }
