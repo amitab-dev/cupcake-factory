@@ -7,7 +7,6 @@ import amitab.cupcake.model.User;
 import amitab.cupcake.model.UserType;
 import amitab.cupcake.repository.TokenRepository;
 import amitab.cupcake.repository.UserRepository;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -64,7 +63,7 @@ public class TokenService {
         Tokens token = tokenRepository.findByRefreshToken(hashedRefreshToken)
                 .orElseThrow(() -> new ApiException(401, "Invalid Refresh token"));
         if (token.getExpiresAt() != null) {
-            throw new ApiException(400, "Toke reuse detected, logging all out");
+            throw new ApiException(400, "Token reuse detected");
         }
         token.setExpiresAt(now);
         User user = userRepository.findById(token.getUser().getId())

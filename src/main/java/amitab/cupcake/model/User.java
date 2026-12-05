@@ -1,9 +1,12 @@
 package amitab.cupcake.model;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.time.Instant;
@@ -12,7 +15,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
-
+@Builder
+@RequiredArgsConstructor
 @Getter
 @Setter
 @Entity
@@ -33,7 +37,7 @@ public class User implements UserDetails {
     private String password;
 
     @Column(name = "avatar", nullable = false)
-    private String avatar = "";
+    private String avatar;
 
     @Enumerated(value = EnumType.STRING)
     @Column(name = "role", nullable = false)
@@ -63,7 +67,9 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        return List.of(
+                new SimpleGrantedAuthority("ROLE_" + role.name())
+        );
     }
 
     @Override
